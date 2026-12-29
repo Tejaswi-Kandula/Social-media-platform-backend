@@ -42,7 +42,7 @@ router.post('/text',authenticate,async(req,res)=>{
 })
 router.get('/',authenticate,async(req,res)=>{
     try{
-        const posts=await Post.find().populate('author','username email avatar').populate('likes','username').populate('comments.user','username avatar').sort({createdAt:-1});
+        const posts=await Post.find().populate('author','username email avatar').populate('likes','username').sort({createdAt:-1});
         return res.status(200).json({posts});
     } catch (err) {
         console.error(err);
