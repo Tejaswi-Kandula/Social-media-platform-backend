@@ -101,7 +101,7 @@ router.post('/comment/:postId',authenticate,async(req,res)=>{
         if(!post){
             return res.status(404).json({message:'Post not found'});
         }
-        post.comments.unshift({user:userId,text:comment});
+        post.comments.unshift({user:req.user.username,text:comment});
         const newComment=post.comments[0];
         await post.save();
         return res.status(200).json({message:'Comment added successfully', comment: newComment});
