@@ -42,7 +42,7 @@ router.post('/text',authenticate,async(req,res)=>{
 })
 router.get('/',authenticate,async(req,res)=>{
     try{
-        const posts=await Post.find().populate('author','username email avatar').populate('likes','username').sort({createdAt:-1});
+        const posts=await Post.find().populate('author','username email avatar').populate('likes','username').populate('comments.user','username avatar').sort({createdAt:-1});
         return res.status(200).json({posts});
     } catch (err) {
         console.error(err);
@@ -103,10 +103,10 @@ router.post('/comment/:postId',authenticate,async(req,res)=>{
         if(!post){
             return res.status(404).json({message:'Post not found'});
         }
-        post.comments.unshift({user:user.username,text:comment});
+        post.comments.unshift({user:userId,text:comment});
         const newComment=post.comments[0];
         await post.save();
-        return res.status(200).json({message:'Comment added successfully', comment: newComment});
+        return res.status(200).json({message:'Comment added successfully', comment: newComment,user:user});
     } catch (err) {
         console.error(err);
         return res.status(500).json({message:'Server error'});
