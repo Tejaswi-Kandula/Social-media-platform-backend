@@ -3,6 +3,7 @@ import Post from "../models/post.model.js";
 import { Router } from "express";
 import {cloudinary,upload} from "../controllers/CloudinaryConfig.js";
 import authenticate from "../middleware/Auth.js";
+import User from '../models/user.model.js';
 const router = Router();
 
 router.post('/image',authenticate,upload.single("media"),async(req,res)=>{
@@ -95,13 +96,14 @@ router.delete('/:postId',authenticate,async(req,res)=>{
 router.post('/comment/:postId',authenticate,async(req,res)=>{
     const postId=req.params.postId;
     const userId=req.user.id;
-    const {comment}=req.body;
+    const { comment } = req.body;
+    const user = await User.findById(userId);
     try{
         const post=await Post.findById(postId);
         if(!post){
             return res.status(404).json({message:'Post not found'});
         }
-        post.comments.unshift({user:req.user.username,text:comment});
+        post.comments.unshift({user:user.username,text:comment});
         const newComment=post.comments[0];
         await post.save();
         return res.status(200).json({message:'Comment added successfully', comment: newComment});
